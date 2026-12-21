@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PaisaPal</title><meta name="theme-color" content="#1f2a2e">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+</head><body>
+<div id="dbg" hidden style="position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#d93a35;color:#fff;padding:10px 14px;border-radius:14px;font:13px system-ui"></div>
+<script>(function(){var d=document.getElementById("dbg"),m=[];
+function add(t){if(m.indexOf(t)<0){m.push(t);d.hidden=false;d.innerHTML=m.join("<br>")}}
+addEventListener("error",function(e){if(e.target&&e.target.src)add("Could not load "+e.target.src.split("/").pop());else add("Script error: "+e.message+(e.filename?" ("+e.filename.split("/").pop()+":"+e.lineno+")":""))},true);
+function check(){["app.js","plus.js","pending.js","home.js","coach.js","style.css","icon-192.png"].forEach(function(f){fetch(f,{cache:"no-store"}).then(function(r){var t=r.headers.get("content-type")||"";if(!r.ok)add(f+": not found ("+r.status+")");else if(/\.js$/.test(f)&&t.indexOf("javascript")<0)add(f+": server sent "+(t||"unknown type")+" instead of JavaScript")}).catch(function(){add(f+": cannot be fetched")})})}
+addEventListener("load",function(){setTimeout(function(){if(typeof render!=="function"){add("The app did not start.");check()}},800)})})()</script>
+
+<header><h1><img src="icon-192.png" alt="">PaisaPal</h1><button id="inbox" aria-label="Pending transactions">📥<i id="badge" hidden></i></button><button id="gear" aria-label="Settings">⚙️</button><button id="install">⬇ Download app</button></header>
+<main>
+<section id="home" class="view on">
+  <div id="sk" aria-hidden="true"><div class="sk" style="height:48px"></div><div class="sk" style="height:196px;border-radius:30px"></div><div class="sk" style="height:96px"></div><div class="sk" style="height:150px"></div><div class="sk" style="height:120px"></div></div>
+  <div class="greet"><div><small id="gdate"></small><h2 id="greet"></h2></div><button id="avatar" aria-label="Change your name"></button></div>
+  <p id="alert" role="status"></p>
+  <div class="bal">
+    <div class="bal-top"><span>Current balance</span><span class="pill">Today <b id="today"></b></span></div>
+    <strong id="balance"></strong>
+    <div class="mini"><p>Income<b id="in"></b></p><p>Spent<b id="out"></b></p><p>Saved<b id="saved"></b></p></div>
+    <small>Income, spent and saved are for this month</small>
+  </div>
+  <div class="qas">
+    <button class="qa" id="qa-exp" style="--c:linear-gradient(135deg,#ff6f91,#ff4d6d)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></i>Add expense</button>
+    <button class="qa" id="qa-inc" style="--c:linear-gradient(135deg,#35c9b0,#0f8b7e)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M17 17H7V7"/></svg></i>Add income</button>
+    <button class="qa" id="qa-ana" style="--c:linear-gradient(135deg,#6a8dff,#4d9de0)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg></i>Analytics</button>
+    <button class="qa" id="qa-bud" style="--c:linear-gradient(135deg,#ffb629,#f4743b)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></i>Budget</button>
+  </div>
+  <button class="wide" id="salary">💰 Salary credited</button>
+  <details class="panel glass qadd"><summary>⚡ Quick add<span>chai, auto, lunch</span></summary><p id="say"></p>
+  <div class="quick" id="quick"><b>1. Pick amount</b><div class="chips"><button data-a="10">₹10</button><button data-a="20">₹20</button><button data-a="50">₹50</button><button data-a="80">₹80</button><button data-a="100">₹100</button></div><input id="other" type="number" min="1" inputmode="decimal" placeholder="Or type another amount"><b>2. Tap what it was for</b><div class="items"><button data-i="Food|Chai">☕<small>Chai</small></button><button data-i="Travel|Auto">🛺<small>Auto</small></button><button data-i="Food|Lunch">🍛<small>Lunch</small></button><button data-i="Food|Snacks">🥟<small>Snacks</small></button><button data-i="Travel|Bus">🚌<small>Bus</small></button><button data-i="Groceries|Veggies">🥦<small>Veggies</small></button></div><button id="undo" hidden>Undo last entry</button></div></details>
+  <div class="panel glass budget">
+    <div class="ringwrap" id="ringw"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35c9b0"/><stop offset="1" stop-color="#ffb629"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="bar" id="rbar" cx="60" cy="60" r="52"/></svg><div class="ringc"><b id="hpct">0%</b><small>used</small></div></div>
+    <div class="bstats"><h3>Monthly budget</h3><p>Budget<b id="hbud"></b></p><p>Used<b id="hused"></b></p><p>Remaining<b id="hleft"></b></p><button id="hset" hidden>Set a budget</button></div>
+  </div>
+  <div class="sec"><h3>Spending by category</h3><span>This month</span></div><div class="cats" id="cats"></div>
+  <div class="sec"><h3>Recent transactions</h3><button class="link" id="seeall">See all</button></div>
+  <div id="txlist"></div><div id="recent" hidden></div>
+  <div class="coach" id="coach">
+    <div class="coach-head"><span class="robot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></span><div><h3>AI Financial Coach</h3><small id="coachSub"></small></div>
+      <button id="coachRefresh" aria-label="Refresh insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button></div>
+    <div id="coachList" aria-live="polite"></div>
+    <button class="link" id="coachMore" hidden></button>
+  </div>
+</section>
+<section id="history" class="view">
+  <div class="scene small" data-who="search"></div>
+  <div class="chips" id="ranges"><button data-r="today">Today</button><button data-r="week">Week</button><button data-r="month" class="on">Month</button><button data-r="all">All</button><button data-r="custom">Dates</button></div>
+  <div id="custom" class="two" hidden><input type="date" id="from" aria-label="From"><input type="date" id="to" aria-label="To"></div>
+  <input id="search" type="search" placeholder="Search note or category">
+  <p id="summary"></p><div id="list"></div>
+</section>
+<section id="insights" class="view">
+  <div class="scene small" data-who="chart"></div>
+  <div class="panel donutbox"><div id="donut"></div><div id="legend"></div></div>
+  <div class="panel">Last 7 days<div id="week"></div></div>
+</section>
+<section id="more" class="view">
+  <div class="scene" data-who="bag"></div>
+  <div class="panel"><label>Monthly budget (₹)<input id="budget" type="number" min="0" inputmode="numeric"></label><div class="track"><i id="used"></i></div><p id="left"></p></div>
+  <div class="panel"><b>Category budgets</b><form id="cbform" class="row"><select id="cbcat" aria-label="Category"></select><input id="cbamt" type="number" min="1" placeholder="Limit" required><button>Set</button></form><div id="cblist"></div></div>
+<div class="panel"><b>Recurring entries</b><div id="rlist"></div><details><summary>+ New recurring entry</summary><form id="rform">
+<select id="rtype" aria-label="Type"><option value="expense">Expense</option><option value="income">Income</option></select><select id="rcat" aria-label="Category"></select>
+<input id="ramt" type="number" min="0.01" step="0.01" placeholder="Amount" required><input id="rnote" placeholder="Name, e.g. Rent" maxlength="40" required>
+<div class="row">Every <input id="revery" type="number" min="1" value="1" required><select id="runit" aria-label="Frequency"><option value="month">month(s)</option><option value="week">week(s)</option><option value="day">day(s)</option></select></div>
+<label>Start date<input id="rstart" type="date" required></label><label>End date (optional)<input id="rend" type="date"></label><button class="wide">Save recurring</button></form></details></div>
+</section>
+<section id="settings" class="view"><h2>Settings</h2><label>Theme<select id="theme"><option value="">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<button class="wide" id="export">Save backup</button><label class="wide">Restore backup<input type="file" id="import" accept=".json" hidden></label>
+<button class="wide" id="csv">Export CSV</button><button class="wide" id="reset">Reset all data</button><p class="panel">PaisaPal keeps your money records on this device only.</p></section>
+<section id="pending" class="view"><h2>Pending transactions</h2>
+<div class="panel" hidden><textarea id="msg" rows="3" placeholder="Paste a payment message, e.g. You paid ₹20 to Tea Shop"></textarea><select id="source" aria-label="Payment app"><option value="">Detect app from message</option><option>Google Pay</option><option>PhonePe</option><option>Paytm</option><option>Bank SMS</option></select><button class="wide" id="detect">Add to pending</button></div>
+<p id="psum"></p><div class="chips" id="pfilter"><button data-s="pending" class="on">Pending</button><button data-s="approved">Approved</button><button data-s="rejected">Rejected</button></div>
+<div class="chips" id="bulk"><button id="all">Approve all</button><button id="selok">Approve selected</button><button id="selno">Reject selected</button></div><div id="plist"></div></section>
+<button id="fab" aria-label="Add expense">+</button>
+</main>
+<nav><button data-v="home" class="on">🏠<span>Home</span></button><button data-v="history">🧾<span>History</span></button><button id="add" aria-label="Add">+</button><button data-v="insights">📊<span>Insights</span></button><button data-v="more">👛<span>Budget</span></button></nav>
+<dialog id="sheet"><form id="form">
+  <h2 id="heading"></h2>
+  <select id="type" aria-label="Type"><option value="expense">Expense (money out)</option><option value="income">Income (money in)</option></select>
+  <input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="₹ 0" required aria-label="Amount">
+  <select id="category" aria-label="Category"></select><input id="date" type="date" required aria-label="Date"><input id="note" maxlength="60" placeholder="Note">
+  <div class="actions"><button type="button" id="del">Delete</button><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div>
+</form></dialog>
+<script src="app.js"></script><script src="plus.js"></script><script src="pending.js"></script><script src="home.js"></script><script src="coach.js"></script><script>setTimeout(function(){var s=document.getElementById("sk");if(s)s.remove()},3000)</script></body></html>
